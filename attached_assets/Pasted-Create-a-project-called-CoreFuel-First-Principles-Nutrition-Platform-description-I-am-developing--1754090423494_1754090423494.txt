@@ -1,0 +1,203 @@
+Create a project called CoreFuel: First-Principles Nutrition Platform, description: I am developing a web-based platform called "CoreFuel" to educate users on first-principles nutrition, focusing on the body's true needs for macros, micros, and calibrated calories. The platform aims to empower users to make informed, personalized choices based on whole foods, promoting controlled scarcity for health benefits like fat burning and disease reversal. This digital health tool will stand out by emphasizing science-backed simplicity and user autonomy, positioning itself as a trusted authority in metabolic health.
+
+Recommended Tech Stack:
+- **Frontend**: Next.js 14 (app router), TypeScript, Tailwind CSS, shadcn
+- **Backend & Storage**: Supabase (database, auth, storage)
+
+Core Features:
+- **Educational Hub**: Interactive articles, videos, infographics, quizzes, and case studies on nutrition principles.
+- **Personalized Needs Assessment Tool**: A questionnaire-based calculator for tailored macro ratios, micro recommendations, and calorie goals.
+- **AI-Powered Q&A Advisor**: An embedded chatbot for real-time answers to nutrition questions, using an LLM like Gemini.
+- **Custom Ingredient Library and Meal Planner**: Users can build and save lists of preferred whole foods and generate meal ideas.
+- **User Dashboard and Progress Tracking**: Track adherence, health markers, and gamification elements.
+- **Community and Sharing**: Forums and user stories for sharing experiences.
+
+App Structure:
+- **Main Screens/Pages**: Home (Educational Hub), Assessment Tool, Q&A Advisor, Meal Planner, Dashboard, Community.
+- **User Flow**: Users start at the Educational Hub, proceed to the Assessment Tool for personalization, use the Q&A Advisor for ongoing guidance, plan meals with the Meal Planner, and track progress on the Dashboard.
+
+Additional Context:
+- **AI Integration**: The AI-powered Q&A Advisor will use Gemini for generating responses.
+- **Scalability**: The platform is designed to scale with user growth, with a focus on optimizing performance and user experience.
+- **Monetization**: Freemium model with premium features, upsells, and enterprise options.
+
+This structured approach ensures a comprehensive, user-friendly platform ready for development and integration with AI tools., refer to the following documentation:
+
+# Unified Project Documentation
+
+## Project Requirements Document
+
+### Project Overview
+CoreFuel is a web-based platform built to teach users the foundational science behind nutrition. It focuses on first-principles nutrition by breaking down the body’s true needs for macronutrients, micronutrients, and calibrated calories. Instead of overwhelming users with fads or processed-food tracking, CoreFuel delivers clear guidance on whole foods and controlled scarcity designed to support fat burning, metabolic health, and disease reversal.
+
+The platform’s main goals are to educate users through interactive content, deliver personalized nutrition plans with an adaptive assessment tool, and provide ongoing support via an AI-powered advisor. Success means users understand their individual needs, stick to a science-backed plan, and see measurable health improvements. By emphasizing simplicity, transparency, and autonomy, CoreFuel aims to become the trusted authority in metabolic wellness.
+
+### In-Scope vs. Out-of-Scope
+
+**In-Scope:**
+- Educational Hub with interactive articles, videos, infographics, quizzes, and case studies.  
+- Multi-step Personalized Needs Assessment Tool with adaptive questions and real-time validation.  
+- AI-Powered Q&A Advisor embedded chat using Gemini 2.5 Pro, referencing each user’s assessment data.  
+- Custom Ingredient Library seeded from USDA Foundation Foods, covering macros, micros, portion sizes, and dietary flags.  
+- Meal Planner with search, drag-and-drop interface, automatic nutrient recalculation, and shopping list export.  
+- User Dashboard for tracking adherence, biometrics, gamification badges, and trend charts.  
+- Community section with moderated forums, user stories, and group challenges.  
+- Email/password authentication via Supabase Auth.  
+- Responsive web design optimized for desktop and mobile browsers.  
+- Freemium access model (basic features free).  
+
+**Out-of-Scope:**
+- Mobile offline support or Progressive Web App (PWA) capabilities.  
+- Social login methods (Google, Apple) in initial release.  
+- Enterprise or administrative user roles beyond standard members.  
+- In-depth legal drafting of privacy policy and terms of service (consult legal expert separately).  
+- HIPAA-level integrations with healthcare providers.  
+- Complex subscription tiers or payment gateway setup (deferred to later phases).  
+- Native iOS/Android applications.  
+
+### User Flow
+A typical user lands on CoreFuel’s homepage and immediately sees an inviting Educational Hub. They can browse foundational articles, watch short videos on macros and micros, and complete quick quizzes that reinforce key concepts. After exploring, a clear call-to-action guides them to create an account using their email and a password. Once signed in, they land on a personalized home page with their progress indicators and feature menu.
+
+From there, users click into the Personalized Needs Assessment, where a progress bar leads them through demographics, lifestyle habits, health goals, and dietary preferences. Questions adapt in real time—for instance, selecting “diabetes reversal” triggers blood sugar inputs. Upon completing the wizard, they review a summary dashboard with target calories, macro ratios, and micronutrient goals. Next, they can chat with the AI Advisor for real-time guidance, build meals in the Meal Planner, and monitor their journey on the Dashboard. Community forums and sharing options keep them motivated and connected.
+
+### Core Features
+- **Educational Hub**: Delivers interactive articles, videos, infographics, and quizzes that simplify first-principles nutrition. Case studies adapt based on user interests to illustrate real-world outcomes.  
+- **Personalized Needs Assessment Tool**: A 4–6 step wizard with multiple-choice, numeric inputs, sliders, and conditional logic. Calculates daily calorie targets, macro ratios, and micronutrient needs with real-time validation and tooltips.  
+- **AI-Powered Q&A Advisor**: An embedded chatbot using Gemini 2.5 Pro that references individual assessment data to provide precise nutrition answers. Includes user ratings and correction prompts to improve accuracy.  
+- **Custom Ingredient Library & Meal Planner**: Ingredient data imported from USDA Foundation Foods, covering detailed macro/micro profiles, serving measures, and dietary flags. Drag-and-drop meal builder recalculates nutrients and generates shopping lists.  
+- **User Dashboard & Progress Tracking**: Visual charts for daily adherence, biomarker trends (weight, blood pressure), and gamification elements (badges, streaks). Allows manual logging and lab result uploads.  
+- **Community & Sharing**: Moderated forums, user success stories filtered by goals, and collaborative challenges. Direct sharing of meal plans and progress snapshots.  
+
+### Tech Stack & Tools
+- Frontend built with Next.js 14 (App Router), React, and TypeScript.  
+- Styling via Tailwind CSS and shadcn UI components for rapid, consistent design.  
+- Backend and storage managed by Supabase: Auth for user sign-in, Postgres database for data, and Storage for media.  
+- AI integrations using Google’s Gemini 2.5 Pro LLM for the Q&A Advisor.  
+- Development supported by VS Code or Windsurf IDE with AI code assistance.  
+
+### Non-Functional Requirements
+- **Performance**: Page loads under 2 seconds on standard broadband. Chat responses displayed within 1 second of API call completion.  
+- **Scalability**: Support up to 100,000 monthly active users initially, with auto-scaling Supabase infrastructure.  
+- **Security & Compliance**: HTTPS only, data encryption at rest and in transit, OWASP top-10 protections. GDPR and major US state privacy law compliance (user consent flows, data deletion).  
+- **Availability**: 99.9% uptime SLA.  
+- **Accessibility**: Meet WCAG 2.1 AA standards for color contrast, keyboard navigation, and screen reader labels.  
+
+### Constraints & Assumptions
+- Relies on Supabase services and Google Gemini API availability.  
+- Assumes users have modern browsers and stable internet connections.  
+- Ingredient data imported from USDA Foundation Foods; periodic API syncs required.  
+- No social login or offline mode in MVP.  
+- Payment and subscription mechanisms will be planned in a later phase.  
+
+### Known Issues & Potential Pitfalls
+- **Dynamic Form Complexity**: Adaptive questionnaire logic can introduce bugs. Mitigation: limit initial branches and write thorough unit tests.  
+- **AI Hallucinations**: Gemini may provide inaccurate answers. Mitigation: include user rating and feedback loops, plus guardrails for questionable advice.  
+- **Data Privacy Nuances**: Evolving state laws could require frequent updates. Mitigation: modular consent components and audit logging.  
+- **Ingredient Data Variability**: USDA data ranges could confuse users. Mitigation: display ranges and standard deviations with explanations.  
+- **Supabase Connection Limits**: High concurrency might exceed free tier limits. Mitigation: monitor usage and plan tier upgrades.  
+
+## App Flow Document
+
+### Onboarding and Sign-In/Sign-Up
+A visitor lands on CoreFuel’s homepage and sees the Educational Hub content immediately, with a prominent "Get Started" button. Clicking it opens a sign-up screen where the user enters their email and creates a password. They receive a confirmation email link, click to verify, and are logged in. If they forget their password, they click "Forgot Password," enter their email, get a reset link, and set a new password. Signing out is available via a "Log Out" button in the user menu at the top right.
+
+### Main Dashboard or Home Page
+After signing in, users arrive at the Dashboard which acts as the home page. A horizontal header shows the CoreFuel logo and navigation links to Hub, Assessment, AI Advisor, Planner, Community, and Settings. Below the header, key metrics display today’s calorie adherence, active streaks, and recent badge achievements. A sidebar highlights upcoming actions such as "Complete your assessment" or "Join this week’s challenge." The main area gently encourages exploration of core features.
+
+### Detailed Feature Flows and Page Transitions
+When users click "Educational Hub," the page scrolls to interactive articles and embedded quizzes. Selecting a video opens a lightbox player. Hitting the assessment link takes them into a multi-step wizard overlay with a progress bar; moving between steps uses smooth animations. On finishing, the summary dashboard appears as a modal that can be saved. From the menu, clicking "AI Advisor" loads a chat interface where context about targets sits at the top. Sending a question queries Gemini and displays a response bubble. Users can rate or correct it before continuing. Moving to the Meal Planner brings up a two-pane view: ingredients on the left, meal slots on the right; dragging an item instantly updates nutrient totals. Saving a meal shows a toast confirmation and updates the Dashboard. In Community, selecting a thread opens a forum-like page where users can post replies or start new threads.
+
+### Settings and Account Management
+From the header menu, users open Settings where they can update personal info like name, email, height, and weight. They can toggle notification preferences for email reminders and choose their default unit system (metric or imperial). Password changes are handled via a dedicated form with current-password validation. After saving, a confirmation banner appears, and users click "Back to Dashboard" to return to the main flow.
+
+### Error States and Alternate Paths
+If the network connection is lost, a persistent banner appears saying "You’re offline—some features may be limited." Attempts to save data queue locally and retry when online. Invalid inputs in the assessment show inline error messages (e.g., "Weight must be between 20 and 500 lbs"). If the AI call fails, the chat shows "Something went wrong—please try again." A retry button re-sends the question. Accessing restricted pages while signed out redirects users to the login screen with a message explaining they must sign in.
+
+### Conclusion and Overall App Journey
+From landing on the Educational Hub to completing the assessment, chatting with the AI Advisor, building meals, and tracking progress, users move through a clear, consistent navigation structure. The experience stays focused on understanding personal needs and taking action, with helpful prompts guiding them back to core features. This smooth journey encourages habit formation, ongoing learning, and community engagement all within the same web application.
+
+## Tech Stack Document
+
+### Frontend Technologies
+- Next.js 14 (App Router) for server-rendered pages, file-based routing, and fast performance.  
+- React and TypeScript for type-safe, component-based UI development.  
+- Tailwind CSS for utility-first styling and rapid layout adjustments.  
+- shadcn UI for pre-built, accessible React components that speed up design.  
+- SWR or React Query for data fetching, caching, and real-time UI updates.
+
+### Backend Technologies
+- Supabase Auth for secure email/password management and JWT-based sessions.  
+- Supabase (Postgres) database for storing users, ingredients, assessments, meals, and progress.  
+- Supabase Storage for hosting images or media used in the Educational Hub.  
+- Serverless edge functions (Supabase Functions) for custom business logic if needed.
+
+### Infrastructure and Deployment
+- Vercel for hosting the Next.js frontend with automatic CI/CD on Git pushes.  
+- GitHub for version control and pull request workflows.  
+- GitHub Actions for additional testing and linting pipelines.  
+- Environment variables managed via Vercel’s dashboard for secure keys (Supabase, Gemini API tokens).
+
+### Third-Party Integrations
+- Google Gemini 2.5 Pro as the large language model powering the Q&A Advisor.  
+- USDA FoodData Central API for initial ingredient data imports and monthly updates.  
+- (Future) Stripe for payment processing when subscription tiers are introduced.  
+- (Optional) Sentry or LogRocket for client-side error tracking and monitoring.
+
+### Security and Performance Considerations
+- Enforce HTTPS with HSTS headers and secure cookies for all auth sessions.  
+- Encrypt data at rest (database-level encryption courtesy of Supabase) and in transit (TLS).  
+- Implement role-based Row-Level Security (RLS) in Supabase to protect user records.  
+- Use Next.js image optimization and code-splitting (dynamic imports) to reduce bundle size.  
+- Enable caching headers for static assets and leverage edge caching via Vercel.
+
+### Conclusion and Overall Tech Stack Summary
+This stack combines a modern React framework, utility-first styling, and a serverless backend to deliver a fast, scalable, and secure platform. Supabase simplifies data and auth needs while Vercel ensures easy deployments and global performance. The use of Gemini LLM and USDA data integration aligns with CoreFuel’s goals of delivering personalized, science-backed nutrition guidance.
+
+## Frontend Guidelines Document
+
+### Frontend Architecture
+CoreFuel uses Next.js 14 with the App Router to separate server-rendered and client-rendered components. Pages live under `src/app/`, each wrapped in a shared layout that provides navigation. We follow a modular, feature-based folder structure: core components (buttons, inputs) go in `src/components/ui/`, feature modules (Assessment, Planner, AI Chat) in `src/features/`. This organization supports scalability, clear ownership, and easy code sharing.
+
+### Design Principles
+We prioritize clarity, accessibility, and responsiveness. Interfaces use clear typography and whitespace to reduce cognitive load. All interactive elements have accessible labels and keyboard focus states. Layouts adapt fluidly to screen sizes from mobile to desktop. Usability testing guides tweaks to ensure even non-technical users feel comfortable.
+
+### Styling and Theming
+Styling is handled with Tailwind CSS and a shared theme file for colors, spacings, and typography tokens. We adopt a clean, flat design with subtle shadows on cards for depth. The primary color palette uses greens (#2A9D8F) and neutrals (dark gray #262626, light gray #F5F5F5). Accent colors highlight calls to action. Fonts use the system stack with `Inter` as a web font for readability.
+
+### Component Structure
+We use a component-based approach: atoms (Button, Input, Badge) in `ui/atoms`, molecules (Card, Modal) in `ui/molecules`, and feature-specific components in `features/`. Each component is self-contained with its own CSS classes and props interface. This promotes reuse, easier testing, and consistent styling across features.
+
+### State Management
+Local UI state uses React’s `useState` and `useReducer`. Global data is managed via SWR (stale-while-revalidate) for fetching from Supabase, with React Context for user session and theme preferences. This blend keeps complexity low while enabling real-time updates and optimistic UI patterns.
+
+### Routing and Navigation
+Next.js App Router handles page routing via the file system. Shared layout at `src/app/layout.tsx` contains the main navigation bar. Nested layouts under each feature area provide sidebars or sub-menus. Links use `next/link` for client-side transitions and prefetching to improve perceived speed.
+
+### Performance Optimization
+We employ dynamic imports for large feature modules (e.g., the ingredient library), use Next.js built-in image optimization (`next/image`), and enable compression via Vercel settings. CSS is purged of unused classes, and HTTP caching headers are configured for static assets. LLM calls are debounced and cached for repeated queries.
+
+### Testing and Quality Assurance
+Unit tests use Jest and React Testing Library to cover core components and utility functions. Integration tests with MSW (Mock Service Worker) simulate Supabase and Gemini API responses. End-to-end tests run on Cypress to validate critical flows like sign-up, assessment submission, and meal planning. Linting with ESLint and Prettier enforces code style.
+
+### Conclusion and Overall Frontend Summary
+These guidelines ensure a maintainable, performant frontend that delivers a seamless user experience. The architecture and design choices align directly with CoreFuel’s goals of clarity, responsiveness, and science-backed trust. By following these principles, the team can quickly expand features while keeping the codebase clean and accessible.
+
+## Implementation Plan
+
+1. **Project Setup**: Create GitHub repo, configure Vercel project, set up environment variables for Supabase and Gemini.  
+2. **Scaffold Frontend**: Initialize Next.js 14 with TypeScript, Tailwind CSS, shadcn UI, ESLint/Prettier.  
+3. **Supabase Integration**: Provision Supabase project, define database schema (users, ingredients, assessments, meals, progress), enable Auth.  
+4. **Educational Hub**: Build static pages and components for articles, videos, infographics, and quizzes.  
+5. **Assessment Tool**: Implement multi-step wizard with conditional logic, validation, and summary screen.  
+6. **AI Q&A Advisor**: Create chat UI, integrate Gemini API calls, include rating/feedback controls.  
+7. **Ingredient Library Import**: Write script to pull USDA Foundation Foods data into Supabase tables; build search UI.  
+8. **Meal Planner**: Develop drag-and-drop interface, nutrient recalculation logic, and shopping list export.  
+9. **Dashboard & Tracking**: Design user dashboard with charts, gamification badges, and data fetch via SWR.  
+10. **Community Section**: Scaffold simple forum pages, post/listing components, and moderation flags.  
+11. **Settings Page**: Add forms for profile updates, password change, and preferences.  
+12. **Security & Compliance**: Implement HTTPS-only, RLS policies, consent modals, and privacy notice.  
+13. **Testing & QA**: Write unit, integration, and E2E tests; set up GitHub Actions for CI.  
+14. **Deployment & Monitoring**: Deploy to Vercel, connect Sentry or similar, establish performance monitoring and alerting.  
+15. **Review & Iterate**: Gather user feedback, fix bugs, prepare for subscription/payment feature rollout.
+
+This plan delivers a working MVP of CoreFuel’s web platform, ready for iterative improvements and eventual expansion into payments and offline capabilities.
