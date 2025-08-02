@@ -16,7 +16,7 @@ export default function Landing() {
   const [heightFt, setHeightFt] = useState(5);
   const [heightIn, setHeightIn] = useState(11);
   const [activity, setActivity] = useState(1.55);
-  const [activeTab, setActiveTab] = useState("science");
+  const [activeTab, setActiveTab] = useState("practice");
   const [activeDiet, setActiveDiet] = useState("keto");
   const chartRef = useRef<Chart | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -79,61 +79,79 @@ export default function Landing() {
   } as const;
 
   const initializeDietChart = (diet: keyof typeof dietData) => {
-    if (!canvasRef.current) return;
+    console.log('Initializing chart for diet:', diet);
+    console.log('Canvas ref:', canvasRef.current);
+    
+    if (!canvasRef.current) {
+      console.error('Canvas ref not available');
+      return;
+    }
 
     if (chartRef.current) {
       chartRef.current.destroy();
+      chartRef.current = null;
     }
 
     const ctx = canvasRef.current.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      console.error('Canvas context not available');
+      return;
+    }
 
-    chartRef.current = new Chart(ctx, {
-      type: 'radar',
-      data: {
-        labels: ['Carbs (%)', 'Protein (%)', 'Fat (%)', 'Restrictiveness', 'Sustainability'],
-        datasets: [{
-          label: 'Diet Profile',
-          data: dietData[diet].macros,
-          backgroundColor: 'rgba(255, 119, 51, 0.2)', // CavemanBlood orange with transparency
-          borderColor: 'rgba(255, 119, 51, 1)',
-          borderWidth: 2,
-          pointBackgroundColor: 'rgba(255, 119, 51, 1)',
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          r: {
-            angleLines: {
-              display: true,
-              color: 'rgba(255, 255, 255, 0.1)'
-            },
-            grid: {
-              color: 'rgba(255, 255, 255, 0.1)'
-            },
-            pointLabels: {
-              color: 'rgb(255, 255, 255)',
-              font: {
-                size: 12
-              }
-            },
-            ticks: {
-              display: false,
-              stepSize: 20
-            },
-            suggestedMin: 0,
-            suggestedMax: 100
-          }
+    try {
+      chartRef.current = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Carbs (%)', 'Protein (%)', 'Fat (%)', 'Restrictiveness', 'Sustainability'],
+          datasets: [{
+            label: 'Diet Profile',
+            data: dietData[diet].macros,
+            backgroundColor: 'rgba(255, 119, 51, 0.2)', // CavemanBlood orange with transparency
+            borderColor: 'rgba(255, 119, 51, 1)',
+            borderWidth: 2,
+            pointBackgroundColor: 'rgba(255, 119, 51, 1)',
+            pointBorderColor: 'rgba(255, 119, 51, 1)',
+            pointRadius: 4,
+          }]
         },
-        plugins: {
-          legend: {
-            display: false
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              angleLines: {
+                display: true,
+                color: 'rgba(255, 255, 255, 0.2)'
+              },
+              grid: {
+                color: 'rgba(255, 255, 255, 0.2)'
+              },
+              pointLabels: {
+                color: 'rgb(255, 255, 255)',
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                }
+              },
+              ticks: {
+                display: false,
+                stepSize: 20
+              },
+              suggestedMin: 0,
+              suggestedMax: 100
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
           }
         }
-      }
-    });
+      });
+      console.log('Chart created successfully:', chartRef.current);
+    } catch (error) {
+      console.error('Error creating chart:', error);
+    }
   };
 
   const handleDietChange = (diet: keyof typeof dietData) => {
@@ -162,17 +180,42 @@ export default function Landing() {
 
   useEffect(() => {
     // Initialize chart when component mounts
+    console.log('Landing component mounted, initializing chart...');
+    
     const timer = setTimeout(() => {
+      console.log('Timer executed, attempting to initialize chart');
       initializeDietChart('keto');
-    }, 100);
+    }, 500); // Increased delay to ensure canvas is ready
 
     return () => {
       clearTimeout(timer);
       if (chartRef.current) {
         chartRef.current.destroy();
+        chartRef.current = null;
       }
     };
   }, []);
+
+  // Additional effect to handle chart initialization when canvas becomes available
+  useEffect(() => {
+    if (canvasRef.current && !chartRef.current && activeTab === 'practice') {
+      console.log('Canvas is now available, initializing chart');
+      initializeDietChart('keto');
+    }
+  }, [canvasRef.current, activeTab]);
+
+  // Effect to initialize chart when switching to practice tab
+  useEffect(() => {
+    if (activeTab === 'practice') {
+      const timer = setTimeout(() => {
+        if (canvasRef.current && !chartRef.current) {
+          console.log('Practice tab active, initializing chart');
+          initializeDietChart('keto');
+        }
+      }, 200);
+      return () => clearTimeout(timer);
+    }
+  }, [activeTab]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
