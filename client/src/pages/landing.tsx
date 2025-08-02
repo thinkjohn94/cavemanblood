@@ -4,7 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Leaf, Brain, Target, Users, Calculator, TrendingUp, Activity } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Chart, registerables } from 'chart.js';
+
+Chart.register(...registerables);
 
 export default function Landing() {
   const [age, setAge] = useState(35);
@@ -15,6 +18,8 @@ export default function Landing() {
   const [activity, setActivity] = useState(1.55);
   const [activeTab, setActiveTab] = useState("science");
   const [activeDiet, setActiveDiet] = useState("keto");
+  const chartRef = useRef<Chart | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [results, setResults] = useState({
     tdee: 2756,
     targetCalories: 2343,
@@ -58,21 +63,116 @@ export default function Landing() {
   const dietData = {
     keto: {
       title: 'Ketogenic Diet',
-      text: 'High-fat, moderate-protein, very low-carb. Designed to shift the body into ketosis for fat burning and metabolic flexibility.',
-    },
-    paleo: {
-      title: 'Paleo Diet',
-      text: 'Emphasizes whole foods that our ancestors would have eaten. Excludes processed foods, grains, and legumes.',
+      text: 'Maximizes fat burning and offers potent metabolic benefits but is highly restrictive, making long-term adherence a significant challenge.',
+      macros: [5, 20, 75, 9, 3] // [Carbs %, Protein %, Fat %, Restrictiveness (1-10), Sustainability (1-10)]
     },
     mediterranean: {
       title: 'Mediterranean Diet',
-      text: 'Rich in olive oil, fish, vegetables, and whole grains. Well-studied for heart health and longevity benefits.',
+      text: 'A balanced, sustainable approach rich in whole foods, linked to excellent long-term heart and brain health. Widely considered a gold standard for longevity.',
+      macros: [45, 15, 40, 4, 8]
     },
     lowfat: {
       title: 'Conventional Low-Fat Diet',
       text: 'Focuses on reducing fat intake to lower calories and LDL cholesterol. Can be effective for weight loss but may be less effective for improving insulin resistance.',
+      macros: [55, 20, 25, 6, 5]
     }
+  } as const;
+
+  const initializeDietChart = (diet: keyof typeof dietData) => {
+    if (!canvasRef.current) return;
+
+    if (chartRef.current) {
+      chartRef.current.destroy();
+    }
+
+    const ctx = canvasRef.current.getContext('2d');
+    if (!ctx) return;
+
+    chartRef.current = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Carbs (%)', 'Protein (%)', 'Fat (%)', 'Restrictiveness', 'Sustainability'],
+        datasets: [{
+          label: 'Diet Profile',
+          data: dietData[diet].macros,
+          backgroundColor: 'rgba(255, 119, 51, 0.2)', // CavemanBlood orange with transparency
+          borderColor: 'rgba(255, 119, 51, 1)',
+          borderWidth: 2,
+          pointBackgroundColor: 'rgba(255, 119, 51, 1)',
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: {
+              display: true,
+              color: 'rgba(255, 255, 255, 0.1)'
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            },
+            pointLabels: {
+              color: 'rgb(255, 255, 255)',
+              font: {
+                size: 12
+              }
+            },
+            ticks: {
+              display: false,
+              stepSize: 20
+            },
+            suggestedMin: 0,
+            suggestedMax: 100
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        }
+      }
+    });
   };
+
+  const handleDietChange = (diet: keyof typeof dietData) => {
+    setActiveDiet(diet);
+    if (chartRef.current) {
+      chartRef.current.data.datasets[0].data = dietData[diet].macros;
+      chartRef.current.update();
+    }
+    
+    // Update description
+    const titleElement = document.getElementById('diet-title');
+    const textElement = document.getElementById('diet-text');
+    if (titleElement) titleElement.textContent = dietData[diet].title;
+    if (textElement) textElement.textContent = dietData[diet].text;
+
+    // Update button styles
+    document.querySelectorAll('.diet-btn').forEach(btn => {
+      const btnElement = btn as HTMLElement;
+      if (btnElement.dataset.diet === diet) {
+        btnElement.className = 'diet-btn bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium transition-colors';
+      } else {
+        btnElement.className = 'diet-btn bg-muted text-muted-foreground px-4 py-2 rounded-lg font-medium transition-colors hover:bg-primary hover:text-primary-foreground';
+      }
+    });
+  };
+
+  useEffect(() => {
+    // Initialize chart when component mounts
+    const timer = setTimeout(() => {
+      initializeDietChart('keto');
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      if (chartRef.current) {
+        chartRef.current.destroy();
+      }
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
@@ -395,32 +495,56 @@ export default function Landing() {
                   </p>
                   <div className="grid md:grid-cols-2 gap-8 items-center">
                     <div className="bg-card border border-border rounded-xl p-6">
-                      <div className="h-64 bg-muted/30 rounded-lg flex items-center justify-center mb-4">
-                        <p className="text-muted-foreground">Diet Comparison Chart</p>
+                      <div className="h-64 relative mb-4">
+                        <canvas ref={canvasRef} id="diet-comparison-chart" className="w-full h-full"></canvas>
+                      </div>
+                      <div className="flex justify-center gap-2 mb-4">
+                        <button 
+                          className="diet-btn bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium transition-colors"
+                          data-diet="keto"
+                          onClick={() => handleDietChange('keto')}
+                        >
+                          Ketogenic
+                        </button>
+                        <button 
+                          className="diet-btn bg-muted text-muted-foreground px-4 py-2 rounded-lg font-medium transition-colors hover:bg-primary hover:text-primary-foreground"
+                          data-diet="mediterranean"
+                          onClick={() => handleDietChange('mediterranean')}
+                        >
+                          Mediterranean
+                        </button>
+                        <button 
+                          className="diet-btn bg-muted text-muted-foreground px-4 py-2 rounded-lg font-medium transition-colors hover:bg-primary hover:text-primary-foreground"
+                          data-diet="lowfat"
+                          onClick={() => handleDietChange('lowfat')}
+                        >
+                          Low-Fat
+                        </button>
+                      </div>
+                      <div id="diet-description" className="bg-background p-6 rounded-xl border border-border">
+                        <h4 id="diet-title" className="font-bold text-xl mb-2 text-foreground">Ketogenic Diet</h4>
+                        <p id="diet-text" className="text-muted-foreground">Maximizes fat burning and offers potent metabolic benefits but is highly restrictive, making long-term adherence a significant challenge.</p>
                       </div>
                     </div>
                     <div>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {Object.entries(dietData).map(([key, diet]) => (
-                          <button
-                            key={key}
-                            onClick={() => setActiveDiet(key)}
-                            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                              activeDiet === key 
-                                ? "bg-primary text-primary-foreground" 
-                                : "bg-muted text-muted-foreground hover:bg-muted/80"
-                            }`}
-                          >
-                            {diet.title.split(' ')[0]}
-                          </button>
-                        ))}
+                      <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
+                        <h4 className="font-bold text-lg text-yellow-800 dark:text-yellow-200 mb-2">Diet Comparison Insights</h4>
+                        <p className="text-yellow-700 dark:text-yellow-300 text-sm mb-3">
+                          The radar chart visualizes how each diet approach differs across key metrics. Higher values indicate more of that characteristic.
+                        </p>
+                        <ul className="list-disc list-inside space-y-1 text-yellow-700 dark:text-yellow-300 text-sm">
+                          <li><strong>Carbs/Protein/Fat:</strong> Macronutrient distribution percentages</li>
+                          <li><strong>Restrictiveness:</strong> How limiting the diet is (1-10 scale)</li>
+                          <li><strong>Sustainability:</strong> Long-term adherence potential (1-10 scale)</li>
+                        </ul>
                       </div>
-                      <Card className="bg-card border-border">
-                        <CardContent className="p-4">
-                          <h4 className="font-bold text-lg mb-2 text-foreground">{dietData[activeDiet].title}</h4>
-                          <p className="text-muted-foreground">{dietData[activeDiet].text}</p>
-                        </CardContent>
-                      </Card>
+                      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                        <h4 className="font-bold text-lg text-red-800 dark:text-red-200 mb-2">Important Considerations</h4>
+                        <p className="text-red-700 dark:text-red-300 text-sm">
+                          No single diet is perfect for everyone. The "best" diet is one you can follow consistently while meeting your health goals. 
+                          Consider your lifestyle, preferences, and health conditions when choosing an approach.
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
