@@ -1,8 +1,58 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Leaf, Brain, Target, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Leaf, Brain, Target, Users, Calculator, TrendingUp, Activity } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export default function Landing() {
+  const [age, setAge] = useState(35);
+  const [sex, setSex] = useState("male");
+  const [weight, setWeight] = useState(175);
+  const [heightFt, setHeightFt] = useState(5);
+  const [heightIn, setHeightIn] = useState(11);
+  const [activity, setActivity] = useState(1.55);
+  const [results, setResults] = useState({
+    tdee: 2756,
+    targetCalories: 2343,
+    carbsGrams: 59,
+    proteinGrams: 117,
+    fatGrams: 182
+  });
+
+  const calculateNeeds = () => {
+    const totalHeightIn = (heightFt * 12) + heightIn;
+    const weightKg = weight * 0.453592;
+    const heightCm = totalHeightIn * 2.54;
+
+    let bmr;
+    if (sex === 'male') {
+      bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5;
+    } else {
+      bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161;
+    }
+
+    const tdee = bmr * activity;
+    const targetCalories = tdee * 0.85;
+
+    const carbsGrams = Math.round((targetCalories * 0.10) / 4);
+    const proteinGrams = Math.round((targetCalories * 0.20) / 4);
+    const fatGrams = Math.round((targetCalories * 0.70) / 9);
+
+    setResults({
+      tdee: Math.round(tdee),
+      targetCalories: Math.round(targetCalories),
+      carbsGrams,
+      proteinGrams,
+      fatGrams
+    });
+  };
+
+  useEffect(() => {
+    calculateNeeds();
+  }, [age, sex, weight, heightFt, heightIn, activity]);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
       {/* Header */}
@@ -23,36 +73,163 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Hero Section with Interactive Calculator */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-foreground mb-6">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Unleash Your Primal Nutrition Power
           </h1>
           <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
-            Master the ancient wisdom of nutrition. Build an unbreakable foundation with whole foods, controlled eating, and primal health principles.
+            Start by understanding your unique energy needs. Calculate your personalized targets for a warrior's ketogenic approach.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              size="lg" 
-              onClick={() => window.location.href = '/api/login'}
-              className="bg-primary hover:bg-primary/90 text-lg px-8 py-3"
-            >
-              Begin Your Journey
-            </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="text-lg px-8 py-3 border-primary text-primary hover:bg-primary/10"
-            >
-              Learn the Method
-            </Button>
+        </div>
+
+        {/* Interactive Metabolic Calculator */}
+        <div className="bg-card border border-border rounded-2xl p-8 mb-16 shadow-lg">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center mb-4">
+              <Calculator className="text-primary text-3xl mr-3" />
+              <h2 className="text-3xl font-bold text-foreground">Warrior Metabolic Calculator</h2>
+            </div>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Discover your body's true needs and get personalized macros for optimal fat-burning and performance.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 items-start">
+            {/* Calculator Form */}
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="age" className="text-foreground font-medium">Age</Label>
+                  <Input
+                    id="age"
+                    type="number"
+                    value={age}
+                    onChange={(e) => setAge(Number(e.target.value))}
+                    className="bg-background border-border"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="sex" className="text-foreground font-medium">Sex</Label>
+                  <Select value={sex} onValueChange={setSex}>
+                    <SelectTrigger className="bg-background border-border">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="weight" className="text-foreground font-medium">Weight (lbs)</Label>
+                <Input
+                  id="weight"
+                  type="number"
+                  value={weight}
+                  onChange={(e) => setWeight(Number(e.target.value))}
+                  className="bg-background border-border"
+                />
+              </div>
+
+              <div>
+                <Label className="text-foreground font-medium">Height</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    value={heightFt}
+                    onChange={(e) => setHeightFt(Number(e.target.value))}
+                    placeholder="ft"
+                    className="bg-background border-border"
+                  />
+                  <Input
+                    type="number"
+                    value={heightIn}
+                    onChange={(e) => setHeightIn(Number(e.target.value))}
+                    placeholder="in"
+                    className="bg-background border-border"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="activity" className="text-foreground font-medium">Activity Level</Label>
+                <Select value={activity.toString()} onValueChange={(val) => setActivity(Number(val))}>
+                  <SelectTrigger className="bg-background border-border">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1.2">Sedentary (little to no exercise)</SelectItem>
+                    <SelectItem value="1.375">Lightly Active (1-3 days/week)</SelectItem>
+                    <SelectItem value="1.55">Moderately Active (3-5 days/week)</SelectItem>
+                    <SelectItem value="1.725">Very Active (6-7 days/week)</SelectItem>
+                    <SelectItem value="1.9">Extra Active (physical job & hard exercise)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Results Display */}
+            <div className="bg-gradient-to-br from-primary/5 to-accent/5 rounded-xl p-6 border border-primary/20">
+              <h3 className="text-2xl font-bold text-center text-foreground mb-6">Your Warrior Targets</h3>
+              
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="bg-card rounded-lg p-4 text-center border border-border">
+                  <div className="flex items-center justify-center mb-2">
+                    <TrendingUp className="text-primary mr-2" />
+                    <span className="text-sm font-medium text-muted-foreground">Total Calories (TDEE)</span>
+                  </div>
+                  <p className="text-3xl font-bold text-primary">{results.tdee}</p>
+                </div>
+                <div className="bg-card rounded-lg p-4 text-center border border-border">
+                  <div className="flex items-center justify-center mb-2">
+                    <Target className="text-accent mr-2" />
+                    <span className="text-sm font-medium text-muted-foreground">Target (15% Deficit)</span>
+                  </div>
+                  <p className="text-3xl font-bold text-accent">{results.targetCalories}</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex justify-between items-center bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
+                  <span className="font-semibold text-red-700 dark:text-red-300">Carbs (&lt;10%)</span>
+                  <span className="font-bold text-red-600 dark:text-red-400">{results.carbsGrams}g</span>
+                </div>
+                <div className="flex justify-between items-center bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                  <span className="font-semibold text-yellow-700 dark:text-yellow-300">Protein (20%)</span>
+                  <span className="font-bold text-yellow-600 dark:text-yellow-400">{results.proteinGrams}g</span>
+                </div>
+                <div className="flex justify-between items-center bg-indigo-50 dark:bg-indigo-900/20 p-3 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                  <span className="font-semibold text-indigo-700 dark:text-indigo-300">Fat (70%)</span>
+                  <span className="font-bold text-indigo-600 dark:text-indigo-400">{results.fatGrams}g</span>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-border">
+                <Button 
+                  onClick={() => window.location.href = '/api/login'}
+                  className="w-full bg-primary hover:bg-primary/90 text-lg py-3"
+                >
+                  Get Your Complete Nutrition Plan
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Features Grid */}
+        {/* Platform Features Section */}
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-foreground mb-4">Complete Primal Nutrition Platform</h2>
+          <p className="text-muted-foreground max-w-3xl mx-auto">
+            Beyond the calculator, unlock a comprehensive system for mastering ancestral nutrition principles.
+          </p>
+        </div>
+
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-          <Card className="text-center">
+          <Card className="text-center hover:shadow-lg transition-shadow border-border bg-card">
             <CardContent className="pt-6">
               <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Brain className="text-primary text-2xl" />
@@ -64,7 +241,7 @@ export default function Landing() {
             </CardContent>
           </Card>
 
-          <Card className="text-center">
+          <Card className="text-center hover:shadow-lg transition-shadow border-border bg-card">
             <CardContent className="pt-6">
               <div className="w-16 h-16 bg-secondary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Target className="text-secondary text-2xl" />
@@ -76,7 +253,7 @@ export default function Landing() {
             </CardContent>
           </Card>
 
-          <Card className="text-center">
+          <Card className="text-center hover:shadow-lg transition-shadow border-border bg-card">
             <CardContent className="pt-6">
               <div className="w-16 h-16 bg-accent/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Brain className="text-accent text-2xl" />
@@ -88,10 +265,10 @@ export default function Landing() {
             </CardContent>
           </Card>
 
-          <Card className="text-center">
+          <Card className="text-center hover:shadow-lg transition-shadow border-border bg-card">
             <CardContent className="pt-6">
-              <div className="w-16 h-16 bg-yellow-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Users className="text-yellow-600 text-2xl" />
+              <div className="w-16 h-16 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Users className="text-yellow-600 dark:text-yellow-400 text-2xl" />
               </div>
               <h3 className="text-lg font-semibold mb-2 text-foreground">Warrior Brotherhood</h3>
               <p className="text-muted-foreground text-sm">
