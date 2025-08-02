@@ -23,7 +23,7 @@ export default function Navigation() {
 
   return (
     <>
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <header className="bg-card shadow-sm border-b border-border sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
@@ -31,7 +31,7 @@ export default function Navigation() {
               <Link href="/">
                 <div className="flex items-center cursor-pointer">
                   <Leaf className="text-primary text-2xl mr-2" />
-                  <span className="text-xl font-bold text-gray-900">CoreFuel</span>
+                  <span className="text-xl font-bold text-foreground">CoreFuel</span>
                 </div>
               </Link>
               
@@ -42,7 +42,7 @@ export default function Navigation() {
                     <div className={`px-1 pb-1 text-sm font-medium transition-colors cursor-pointer ${
                       item.active 
                         ? 'text-primary border-b-2 border-primary' 
-                        : 'text-gray-500 hover:text-gray-700'
+                        : 'text-muted-foreground hover:text-foreground'
                     }`}>
                       {item.label}
                     </div>
@@ -55,13 +55,13 @@ export default function Navigation() {
             <div className="flex items-center space-x-4">
               {/* Notifications */}
               <Button variant="ghost" size="sm">
-                <Bell className="h-5 w-5 text-gray-500" />
+                <Bell className="h-5 w-5 text-muted-foreground" />
               </Button>
 
               {/* User Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-2 text-sm bg-gray-100 rounded-full p-2 hover:bg-gray-200">
+                  <Button variant="ghost" className="flex items-center space-x-2 text-sm bg-accent rounded-full p-2 hover:bg-muted">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={user?.profileImageUrl || undefined} />
                       <AvatarFallback>

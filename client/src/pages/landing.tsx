@@ -4,14 +4,14 @@ import { Leaf, Brain, Target, Users } from "lucide-react";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-card shadow-sm border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <Leaf className="text-primary text-2xl mr-2" />
-              <span className="text-xl font-bold text-gray-900">CoreFuel</span>
+              <span className="text-xl font-bold text-foreground">CoreFuel</span>
             </div>
             <Button 
               onClick={() => window.location.href = '/api/login'}
@@ -26,10 +26,10 @@ export default function Landing() {
       {/* Hero Section */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-gray-900 mb-6">
+          <h1 className="text-5xl font-bold text-foreground mb-6">
             Master First-Principles Nutrition
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
             Learn the science behind what your body truly needs. Build sustainable habits with whole foods and controlled scarcity for optimal health.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -43,7 +43,7 @@ export default function Landing() {
             <Button 
               size="lg" 
               variant="outline" 
-              className="text-lg px-8 py-3 border-primary text-primary hover:bg-primary/5"
+              className="text-lg px-8 py-3 border-primary text-primary hover:bg-primary/10"
             >
               Watch Introduction
             </Button>
@@ -57,8 +57,8 @@ export default function Landing() {
               <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Brain className="text-primary text-2xl" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">Educational Hub</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="text-lg font-semibold mb-2 text-foreground">Educational Hub</h3>
+              <p className="text-muted-foreground text-sm">
                 Interactive articles, videos, and quizzes on nutrition science
               </p>
             </CardContent>
@@ -69,8 +69,8 @@ export default function Landing() {
               <div className="w-16 h-16 bg-secondary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Target className="text-secondary text-2xl" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">Personalized Assessment</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="text-lg font-semibold mb-2 text-foreground">Personalized Assessment</h3>
+              <p className="text-muted-foreground text-sm">
                 Get tailored macro and micro recommendations for your goals
               </p>
             </CardContent>
