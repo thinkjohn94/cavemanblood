@@ -1,10 +1,10 @@
-# CoreFuel: First-Principles Nutrition Platform
+# CavemanBlood: Primal Nutrition Platform
 
 ## Overview
 
-CoreFuel is a comprehensive web-based nutrition education platform that teaches users first-principles nutrition through interactive content and personalized guidance. The platform combines educational resources, personalized assessment tools, AI-powered nutrition advice, meal planning capabilities, progress tracking, and community features to help users understand and implement science-based nutrition principles.
+CavemanBlood is a comprehensive web-based primal nutrition platform that teaches men ancestral nutrition principles through interactive content and personalized guidance. The platform combines educational resources, warrior assessment tools, AI-powered primal nutrition advice, meal planning capabilities, progress tracking, and brotherhood community features to help men master ancient nutrition wisdom with modern science.
 
-The application is built as a full-stack TypeScript solution with a React frontend and Express backend, focusing on whole foods nutrition, metabolic health optimization, and evidence-based dietary guidance.
+The application is built as a full-stack TypeScript solution with a React frontend and Express backend, featuring a dark masculine theme targeting male users and focusing on whole foods nutrition, primal health optimization, and ancestral dietary principles.
 
 ## User Preferences
 
@@ -42,12 +42,12 @@ Preferred communication style: Simple, everyday language.
 - **User Flow**: OAuth-based login with automatic user provisioning
 
 ### Key Application Features
-- **Educational Hub**: Interactive articles, videos, and educational content
-- **Assessment Wizard**: Multi-step nutrition assessment with BMR calculations
-- **AI Nutrition Advisor**: Contextual AI responses using Gemini 2.5 Pro
-- **Meal Planner**: Drag-and-drop interface with USDA ingredient database
-- **Progress Dashboard**: Weight and health metrics tracking with charts
-- **Community Platform**: User forums and experience sharing
+- **Primal Knowledge Hub**: Interactive articles and educational content on ancestral nutrition
+- **Warrior Assessment**: Multi-step primal nutrition assessment with personalized recommendations
+- **Primal Wisdom AI**: Contextual AI responses using Gemini 2.5 Pro for ancestral nutrition guidance
+- **Hunt Planner**: Meal planning interface with whole foods ingredient database
+- **Progress Tracking**: Health metrics and primal nutrition journey tracking with charts
+- **Warrior Brotherhood**: Community platform for men mastering primal nutrition
 
 ## External Dependencies
 

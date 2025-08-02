@@ -52,15 +52,15 @@ export default function Home() {
         {/* Hero Section */}
         <div className="bg-gradient-to-r from-primary to-accent rounded-2xl p-8 mb-8 text-primary-foreground">
           <div className="max-w-4xl">
-            <h1 className="text-4xl font-bold mb-4">Master First-Principles Nutrition</h1>
+            <h1 className="text-4xl font-bold mb-4">Unleash Your Primal Nutrition Power</h1>
             <p className="text-xl mb-6 opacity-90">
-              Learn the science behind what your body truly needs. Build sustainable habits with whole foods and controlled scarcity for optimal health.
+              Master the ancient wisdom of nutrition. Build an unbreakable foundation with whole foods, controlled eating, and primal health principles.
             </p>
             <div className="flex flex-wrap gap-4">
               {!assessment ? (
                 <Link href="/assessment">
                   <Button className="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
-                    Take Assessment
+                    Begin Warrior Test
                   </Button>
                 </Link>
               ) : (
@@ -72,7 +72,7 @@ export default function Home() {
               )}
               <Button className="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary transition-colors">
                 <PlayCircle className="mr-2 h-4 w-4" />
-                Watch Introduction
+                Learn the Method
               </Button>
             </div>
           </div>

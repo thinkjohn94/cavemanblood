@@ -13,12 +13,12 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { href: "/", label: "Hub", active: location === "/" },
-    { href: "/assessment", label: "Assessment", active: location === "/assessment" },
-    { href: "/advisor", label: "AI Advisor", active: location === "/advisor" },
-    { href: "/planner", label: "Meal Planner", active: location === "/planner" },
-    { href: "/dashboard", label: "Dashboard", active: location === "/dashboard" },
-    { href: "/community", label: "Community", active: location === "/community" },
+    { href: "/", label: "Primal Hub", active: location === "/" },
+    { href: "/assessment", label: "Warrior Test", active: location === "/assessment" },
+    { href: "/advisor", label: "Primal AI", active: location === "/advisor" },
+    { href: "/planner", label: "Hunt Planner", active: location === "/planner" },
+    { href: "/dashboard", label: "Progress", active: location === "/dashboard" },
+    { href: "/community", label: "Brotherhood", active: location === "/community" },
   ];
 
   return (
@@ -31,7 +31,7 @@ export default function Navigation() {
               <Link href="/">
                 <div className="flex items-center cursor-pointer">
                   <Leaf className="text-primary text-2xl mr-2" />
-                  <span className="text-xl font-bold text-foreground">CoreFuel</span>
+                  <span className="text-xl font-bold text-foreground">CavemanBlood</span>
                 </div>
               </Link>
               
