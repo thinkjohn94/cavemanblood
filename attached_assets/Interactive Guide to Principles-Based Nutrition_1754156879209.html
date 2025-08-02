@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en"><head><script>(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImUzOGIyZmQ4N2FiNjRlNWIzOGQzZjliYzA1MWQwMWRkOWE0NGEyMDAiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6XC9cL2lkZW50aXR5dG9vbGtpdC5nb29nbGVhcGlzLmNvbVwvZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNzM2NDI5OTgyNDU5NTgxNzk2MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2FjNzJhYjRkZWU0NWRlMmFfbnV0cml0aW9uLXN0cmF0ZWd5LXNwYS0xLTE0NCJ9LCJleHAiOjE3NTQxMDc5MTUsImlhdCI6MTc1NDEwNDMxNSwiYWxnIjoiUlMyNTYifQ.wei_dvKvjcQOe0BFCGmQumUFKkl0DGdePfI--HzGNzED9MNZymqDOVXpJ8qllRLDCVD7XH1aO4xVzwAC3Er4jr_4ri5l03aYRFSAUquLD8PSceKxuC98yMB-Ee_1WI8gXph2Q32fbbuQxo4YysuKjFWip9fzmj0-NjtTZFu7m7GCiQzZrFtDjC_ip0EelhR2NXwdMg_xtgT5DfmkB07f8AQOer4UnAUIJjsdLfNn8NoZrlYS6yGbA7euKvlPAufl4CV47dbPF3JY_TV2D8IpaSd2NGUTZbt2-y7GiCHBVkFNA2Cj-VDjRDx4kOnnrRwhGa8ZO_1YJwcLBaqWqG08mw","c_ac72ab4dee45de2a_nutrition-strategy-spa-1-144")</script><script>(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script>
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script>((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-2.5-flash-preview-05-20","imageModelName":"imagen-3.0-generate-002","imageEditModelName":"gemini-2.0-flash-preview-image-generation","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash-preview-04-17"]})</script><script>(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide to Principles-Based Nutrition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Warm Neutrals & Cool Accents) -->
+    <!-- Application Structure Plan: A task-oriented dashboard structure. It starts with a personalized calculator (the "hook") to engage the user immediately. This is followed by two main explorable sections: "The Science" (the 'why') and "The Practice" (the 'how'), using tabs for easy navigation. This structure prioritizes user action and exploration over the linear format of the report, making complex information digestible and empowering the user to learn at their own pace. -->
+    <!-- Visualization & Content Choices: 1. Personalized Calculator (Form -> JS -> Donut Chart): Goal: Inform/Engage. Justification: Turns abstract formulas into actionable, personal data. 2. Diet Comparison (Buttons -> JS -> Radar Chart): Goal: Compare. Justification: Visually contrasts diet characteristics for balanced perspective. 3. Ketogenesis Flowchart (HTML/CSS): Goal: Organize/Inform. Justification: Simplifies a complex biochemical process into a clear visual path. 4. Tabbed Content (HTML/JS): Goal: Organize. Justification: Breaks down dense text into user-controlled, thematic sections to prevent overwhelm. All charts use Chart.js. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfdfc;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: #3B82F6;
+            color: white;
+            border-color: #3B82F6;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .flowchart-step {
+            transition: all 0.3s ease;
+            border-left-width: 4px;
+        }
+        .flowchart-step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        .nutrient-card {
+            transition: all 0.3s ease;
+        }
+        .nutrient-card:hover {
+             transform: scale(1.03);
+             box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-blue-600 mb-4">A Principles-Based Approach to Nutrition</h1>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">This interactive guide translates complex metabolic science into a practical framework for health. Discover your body's true needs and learn how to fuel it for longevity and disease reversal.</p>
+        </header>
+
+        <main>
+            <section id="calculator" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg mb-12 border border-gray-100">
+                <h2 class="text-3xl font-bold text-center mb-2 text-gray-800">Personalized Metabolic Calculator</h2>
+                <p class="text-center text-gray-500 mb-8 max-w-2xl mx-auto">Start by understanding your unique energy needs. Enter your details below to calculate your Basal Metabolic Rate (BMR) and Total Daily Energy Expenditure (TDEE), then see your personalized targets for a ketogenic approach.</p>
+                
+                <div class="grid md:grid-cols-2 gap-8 items-start">
+                    <form id="needs-form" class="space-y-4">
+                        <div>
+                            <label for="age" class="block text-sm font-medium text-gray-700">Age</label>
+                            <input type="number" id="age" value="35" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="sex" class="block text-sm font-medium text-gray-700">Sex</label>
+                            <select id="sex" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="weight" class="block text-sm font-medium text-gray-700">Weight (lbs)</label>
+                            <input type="number" id="weight" value="175" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="height-ft" class="block text-sm font-medium text-gray-700">Height</label>
+                            <div class="flex gap-2 mt-1">
+                                <input type="number" id="height-ft" value="5" placeholder="ft" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="number" id="height-in" value="11" placeholder="in" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="activity" class="block text-sm font-medium text-gray-700">Activity Level</label>
+                            <select id="activity" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="1.2">Sedentary (little to no exercise)</option>
+                                <option value="1.375">Lightly Active (1-3 days/week)</option>
+                                <option value="1.55" selected="">Moderately Active (3-5 days/week)</option>
+                                <option value="1.725">Very Active (6-7 days/week)</option>
+                                <option value="1.9">Extra Active (physical job &amp; hard exercise)</option>
+                            </select>
+                        </div>
+                        <button type="button" id="calculate-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300">Calculate My Needs</button>
+                    </form>
+
+                    <div id="results" class="text-center">
+                        <h3 class="text-2xl font-semibold mb-4 text-gray-800">Your Estimated Daily Targets</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="text-sm text-blue-800">Total Calories (TDEE)</p>
+                                <p id="tdee-result" class="text-3xl font-bold text-blue-600">2756</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-sm text-green-800">Target with 15% Deficit</p>
+                                <p id="target-calories-result" class="text-3xl font-bold text-green-600">2343</p>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="macro-chart"></canvas>
+                        </div>
+                        <div id="macro-details" class="mt-4 grid grid-cols-3 gap-2 text-sm">
+                            <div class="bg-gray-100 p-2 rounded">
+                                <p class="font-semibold text-red-600">Carbs (&lt;10%)</p>
+                                <p id="carbs-grams">59g</p>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded">
+                                <p class="font-semibold text-yellow-600">Protein (20%)</p>
+                                <p id="protein-grams">117g</p>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded">
+                                <p class="font-semibold text-indigo-600">Fat (70%)</p>
+                                <p id="fat-grams">182g</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="knowledge-hub" class="mb-12">
+                <div class="flex justify-center mb-8 border-b border-gray-200">
+                    <button data-tab="science" class="tab-button active text-lg font-semibold py-3 px-6 border-b-2 border-transparent">The Science</button>
+                    <button data-tab="practice" class="tab-button text-lg font-semibold py-3 px-6 border-b-2 border-transparent">The Practice</button>
+                </div>
+
+                <div id="science" class="tab-content active">
+                    <div class="space-y-8">
+                         <div>
+                            <h3 class="text-2xl font-bold text-center mb-2">Understanding the Metabolic Shift</h3>
+                            <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">This strategy works by re-engineering your body's fuel system. By restricting carbohydrates, you force a shift from burning glucose (sugar) to burning fat and ketones for energy. This restores metabolic flexibility, a hallmark of robust health.</p>
+                            <div class="grid md:grid-cols-2 gap-8 items-center">
+                                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-xl mb-3 text-indigo-700">Ketogenesis: The Body's Fat-Burning Engine</h4>
+                                    <p class="text-gray-600 mb-4">When carb intake is low, insulin levels drop. This signals the liver to convert fatty acids into ketone bodies. These ketones become a primary, clean-burning fuel source, especially for the brain.</p>
+                                    <div class="space-y-3">
+                                        <div class="flowchart-step border-indigo-500 bg-indigo-50 p-3 rounded-lg"><strong>1. Low Carb Intake:</strong> Drastically reducing carbs lowers blood sugar and insulin.</div>
+                                        <div class="flowchart-step border-indigo-500 bg-indigo-50 p-3 rounded-lg"><strong>2. Fat Release:</strong> Low insulin allows fat to be released from adipose tissue.</div>
+                                        <div class="flowchart-step border-indigo-500 bg-indigo-50 p-3 rounded-lg"><strong>3. Liver Conversion:</strong> The liver converts these fatty acids into ketone bodies (BHB &amp; Acetoacetate).</div>
+                                        <div class="flowchart-step border-indigo-500 bg-indigo-50 p-3 rounded-lg"><strong>4. Fuel for Body &amp; Brain:</strong> Ketones are used by muscles and the brain for efficient energy.</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-xl mb-3 text-green-700">Autophagy: Cellular Cleanup &amp; Repair</h4>
+                                    <p class="text-gray-600 mb-4">A modest calorie deficit activates autophagy, the body’s recycling program. It clears out damaged cells and proteins, reducing inflammation and promoting regeneration. This process is key to the longevity benefits of caloric restriction.</p>
+                                    <div class="space-y-3">
+                                        <div class="flowchart-step border-green-500 bg-green-50 p-3 rounded-lg"><strong>1. Caloric Deficit:</strong> Eating slightly fewer calories than you burn creates mild, beneficial stress.</div>
+                                        <div class="flowchart-step border-green-500 bg-green-50 p-3 rounded-lg"><strong>2. AMPK Activation:</strong> The body's energy sensor (AMPK) is activated, signaling low energy.</div>
+                                        <div class="flowchart-step border-green-500 bg-green-50 p-3 rounded-lg"><strong>3. mTOR Inhibition:</strong> The growth signal (mTOR) is suppressed, allowing for repair mode.</div>
+                                        <div class="flowchart-step border-green-500 bg-green-50 p-3 rounded-lg"><strong>4. Cellular Recycling:</strong> Autophagy begins, engulfing and recycling damaged cellular parts.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-2xl font-bold text-center mb-2">Health Outcomes &amp; The Cholesterol Question</h3>
+                             <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">The evidence shows profound benefits for metabolic diseases. However, it's important to understand the nuanced effects on markers like LDL cholesterol in the context of overall metabolic health.</p>
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div class="nutrient-card bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-lg mb-2 text-blue-700">Diabetes Reversal</h4>
+                                    <p class="text-gray-600">By removing the primary driver of high blood sugar (carbs), this approach is highly effective for improving glycemic control and can lead to T2D remission in over 50% of patients, especially when adopted early.</p>
+                                </div>
+                                <div class="nutrient-card bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-lg mb-2 text-blue-700">Cardiovascular Health</h4>
+                                    <p class="text-gray-600">This diet reliably lowers triglycerides and raises HDL ("good") cholesterol—two key markers of heart health. It can also lead to reductions in blood pressure, further decreasing cardiovascular risk.</p>
+                                </div>
+                                <div class="nutrient-card bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-lg mb-2 text-blue-700">The LDL Nuance</h4>
+                                    <p class="text-gray-600">While some people see a rise in LDL ("bad") cholesterol, the diet also shifts LDL particles to a larger, less harmful type. In the context of low inflammation and excellent metabolic health, elevated LDL may not carry the same risk. A comprehensive risk assessment is key.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="practice" class="tab-content">
+                    <div class="space-y-12">
+                        <div>
+                            <h3 class="text-2xl font-bold text-center mb-2">Getting Started &amp; Managing the Transition</h3>
+                            <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">The first week can be challenging as your body adapts. This "keto flu" is temporary and manageable with the right strategies.</p>
+                            <div class="grid md:grid-cols-2 gap-8">
+                                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-xl mb-3 text-orange-700">Managing the "Keto Flu"</h4>
+                                    <p class="text-gray-600 mb-4">Symptoms like headache and fatigue are usually caused by dehydration and electrolyte loss. Proactive management is key.</p>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                        <li><strong>Hydrate &amp; Salt:</strong> Drink plenty of water (2.5L+) and liberally salt your food. A cup of bone broth can work wonders.</li>
+                                        <li><strong>Replenish Electrolytes:</strong> Focus on potassium (avocado, spinach) and magnesium (nuts, seeds) to prevent cramps.</li>
+                                        <li><strong>Go Easy on Exercise:</strong> Stick to light activity like walking during the first week of adaptation.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                    <h4 class="font-bold text-xl mb-3 text-teal-700">Monitoring Your Progress</h4>
+                                    <p class="text-gray-600 mb-4">Confirming you're in nutritional ketosis can be motivating. The optimal range is typically 1.5 - 3.0 mmol/L.</p>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                        <li>
+                                            <strong>Blood Meters:</strong> Most accurate method, measures BHB directly. The gold standard.
+                                            <a href="https://amzn.to/4ojo0xw" target="_blank" class="text-blue-600 hover:underline text-sm ml-2 font-semibold">(Shop our recommendation)</a>
+                                            <em class="text-xs text-gray-500 block">We may earn a commission from this link.</em>
+                                        </li>
+                                        <li>
+                                            <strong>Breath Meters:</strong> Convenient and non-invasive, measures acetone. Good for daily tracking.
+                                            <a href="https://amzn.to/4ljla9a" target="_blank" class="text-blue-600 hover:underline text-sm ml-2 font-semibold">(Shop our recommendation)</a>
+                                            <em class="text-xs text-gray-500 block">We may earn a commission from this link.</em>
+                                        </li>
+                                        <li>
+                                            <strong>Urine Strips:</strong> Inexpensive for beginners, but become unreliable as your body adapts.
+                                            <a href="https://amzn.to/45wO0Or" target="_blank" class="text-blue-600 hover:underline text-sm ml-2 font-semibold">We recommend this product.</a>
+                                            <em class="text-xs text-gray-500 block">As an Amazon Associate, we earn from qualifying purchases. We appreciate your support!</em>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                             <h3 class="text-2xl font-bold text-center mb-2">Diet Comparison &amp; Sustainability</h3>
+                             <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">A ketogenic diet is a powerful tool, but it's not the only path. Understanding how it compares to other strategies is crucial for long-term success. The best diet is one you can sustain.</p>
+                             <div class="grid md:grid-cols-2 gap-8 items-center">
+                                <div class="chart-container">
+                                    <canvas id="diet-comparison-chart"></canvas>
+                                </div>
+                                <div>
+                                    <div class="flex justify-center gap-2 mb-4">
+                                        <button class="diet-btn bg-blue-500 text-white px-4 py-2 rounded-lg" data-diet="keto">Ketogenic</button>
+                                        <button class="diet-btn bg-gray-300 text-gray-800 px-4 py-2 rounded-lg" data-diet="mediterranean">Mediterranean</button>
+                                        <button class="diet-btn bg-gray-300 text-gray-800 px-4 py-2 rounded-lg" data-diet="lowfat">Low-Fat</button>
+                                    </div>
+                                    <div id="diet-description" class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                                        <h4 id="diet-title" class="font-bold text-xl mb-2">Ketogenic Diet</h4>
+                                        <p id="diet-text" class="text-gray-600">Maximizes fat burning and offers potent metabolic benefits but is highly restrictive, making long-term adherence a significant challenge.</p>
+                                    </div>
+                                </div>
+                             </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-2xl font-bold text-center mb-2">Risks &amp; Important Considerations</h3>
+                            <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">This is a powerful intervention and is not suitable for everyone. Always consult a healthcare professional before making significant dietary changes, especially if you have a pre-existing condition.</p>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+                                    <h4 class="font-bold text-lg text-red-800">Contraindications</h4>
+                                    <p class="text-red-700">This diet is UNSAFE for individuals with certain rare metabolic disorders (e.g., CPT deficiency), porphyria, or severe organ failure. It is not recommended for pregnant women or those with a history of eating disorders.</p>
+                                </div>
+                                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-r-lg">
+                                    <h4 class="font-bold text-lg text-yellow-800">Nutrient Deficiencies</h4>
+                                    <p class="text-yellow-700">Careful planning is required to avoid deficiencies in potassium, magnesium, selenium, and certain B vitamins. Prioritize a wide variety of non-starchy vegetables, nuts, and seeds.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 pt-8 border-t border-gray-200">
+            <p class="text-gray-500">This tool is for informational purposes only and does not constitute medical advice. Consult with a qualified healthcare professional before making any dietary changes.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let macroChart;
+            let dietChart;
+
+            const calculateNeeds = () => {
+                const age = parseFloat(document.getElementById('age').value);
+                const sex = document.getElementById('sex').value;
+                const weightLbs = parseFloat(document.getElementById('weight').value);
+                const heightFt = parseFloat(document.getElementById('height-ft').value) || 0;
+                const heightIn = parseFloat(document.getElementById('height-in').value) || 0;
+                const activity = parseFloat(document.getElementById('activity').value);
+
+                const totalHeightIn = (heightFt * 12) + heightIn;
+
+                if (isNaN(age) || isNaN(weightLbs) || totalHeightIn <= 0) {
+                    alert('Please enter valid numbers for age, weight, and height.');
+                    return;
+                }
+
+                const weightKg = weightLbs * 0.453592;
+                const heightCm = totalHeightIn * 2.54;
+
+                let bmr;
+                if (sex === 'male') {
+                    bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5;
+                } else {
+                    bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161;
+                }
+
+                const tdee = bmr * activity;
+                const targetCalories = tdee * 0.85; 
+
+                document.getElementById('tdee-result').textContent = Math.round(tdee);
+                document.getElementById('target-calories-result').textContent = Math.round(targetCalories);
+
+                const carbsGrams = Math.round((targetCalories * 0.10) / 4);
+                const proteinGrams = Math.round((targetCalories * 0.20) / 4);
+                const fatGrams = Math.round((targetCalories * 0.70) / 9);
+
+                document.getElementById('carbs-grams').textContent = `${carbsGrams}g`;
+                document.getElementById('protein-grams').textContent = `${proteinGrams}g`;
+                document.getElementById('fat-grams').textContent = `${fatGrams}g`;
+
+                updateMacroChart([10, 20, 70]);
+            };
+
+            const updateMacroChart = (data) => {
+                const ctx = document.getElementById('macro-chart').getContext('2d');
+                if (macroChart) {
+                    macroChart.destroy();
+                }
+                macroChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Carbs', 'Protein', 'Fat'],
+                        datasets: [{
+                            data: data,
+                            backgroundColor: ['#EF4444', '#F59E0B', '#6366F1'],
+                            borderColor: '#fdfdfc',
+                            borderWidth: 4,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            const dietData = {
+                keto: {
+                    title: 'Ketogenic Diet',
+                    text: 'Maximizes fat burning and offers potent metabolic benefits but is highly restrictive, making long-term adherence a significant challenge.',
+                    macros: [5, 20, 75, 9, 3] 
+                },
+                mediterranean: {
+                    title: 'Mediterranean Diet',
+                    text: 'A balanced, sustainable approach rich in whole foods, linked to excellent long-term heart and brain health. Widely considered a gold standard for longevity.',
+                    macros: [45, 15, 40, 4, 8]
+                },
+                lowfat: {
+                    title: 'Conventional Low-Fat Diet',
+                    text: 'Focuses on reducing fat intake to lower calories and LDL cholesterol. Can be effective for weight loss but may be less effective for improving insulin resistance.',
+                    macros: [55, 20, 25, 6, 5]
+                }
+            };
+
+            const updateDietChart = (diet) => {
+                if (!dietChart) {
+                    const ctx = document.getElementById('diet-comparison-chart').getContext('2d');
+                    dietChart = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Carbs (%)', 'Protein (%)', 'Fat (%)', 'Restrictiveness', 'Sustainability'],
+                            datasets: [{
+                                label: 'Diet Profile',
+                                data: dietData[diet].macros,
+                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                borderColor: 'rgba(59, 130, 246, 1)',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: {
+                                        display: true
+                                    },
+                                    suggestedMin: 0,
+                                    suggestedMax: 100,
+                                    ticks: {
+                                        display: false,
+                                        stepSize: 20
+                                    },
+                                    pointLabels: {
+                                        font: {
+                                            size: 12
+                                        }
+                                    }
+                                }
+                            },
+                             plugins: {
+                                legend: {
+                                    display: false
+                                },
+                            }
+                        }
+                    });
+                } else {
+                    dietChart.data.datasets[0].data = dietData[diet].macros;
+                    dietChart.update();
+                }
+
+                document.getElementById('diet-title').textContent = dietData[diet].title;
+                document.getElementById('diet-text').textContent = dietData[diet].text;
+
+                document.querySelectorAll('.diet-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-500', 'text-white');
+                    btn.classList.add('bg-gray-300', 'text-gray-800');
+                });
+                document.querySelector(`.diet-btn[data-diet="${diet}"]`).classList.add('bg-blue-500', 'text-white');
+                document.querySelector(`.diet-btn[data-diet="${diet}"]`).classList.remove('bg-gray-300', 'text-gray-800');
+            };
+
+            document.getElementById('calculate-btn').addEventListener('click', calculateNeeds);
+
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const tab = button.dataset.tab;
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tab) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            document.querySelectorAll('.diet-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    updateDietChart(button.dataset.diet);
+                });
+            });
+
+            calculateNeeds();
+            updateDietChart('keto');
+        });
+    </script>
+
+
+</body></html>

@@ -64,41 +64,37 @@ export default function Landing() {
     keto: {
       title: 'Ketogenic Diet',
       text: 'Maximizes fat burning and offers potent metabolic benefits but is highly restrictive, making long-term adherence a significant challenge.',
-      macros: [5, 20, 75, 9, 3] // [Carbs %, Protein %, Fat %, Restrictiveness (1-10), Sustainability (1-10)]
+      macros: [5, 20, 75, 9, 3] as number[] // [Carbs %, Protein %, Fat %, Restrictiveness (1-10), Sustainability (1-10)]
     },
     mediterranean: {
       title: 'Mediterranean Diet',
       text: 'A balanced, sustainable approach rich in whole foods, linked to excellent long-term heart and brain health. Widely considered a gold standard for longevity.',
-      macros: [45, 15, 40, 4, 8]
+      macros: [45, 15, 40, 4, 8] as number[]
     },
     lowfat: {
       title: 'Conventional Low-Fat Diet',
       text: 'Focuses on reducing fat intake to lower calories and LDL cholesterol. Can be effective for weight loss but may be less effective for improving insulin resistance.',
-      macros: [55, 20, 25, 6, 5]
+      macros: [55, 20, 25, 6, 5] as number[]
     }
-  } as const;
+  };
 
-  const initializeDietChart = (diet: keyof typeof dietData) => {
-    console.log('Initializing chart for diet:', diet);
-    console.log('Canvas ref:', canvasRef.current);
+  const updateDietChart = (diet: keyof typeof dietData) => {
+    console.log('Updating diet chart for:', diet);
     
-    if (!canvasRef.current) {
-      console.error('Canvas ref not available');
+    const canvas = document.getElementById('diet-comparison-chart') as HTMLCanvasElement;
+    if (!canvas) {
+      console.error('Canvas element not found');
       return;
     }
 
-    if (chartRef.current) {
-      chartRef.current.destroy();
-      chartRef.current = null;
-    }
+    if (!chartRef.current) {
+      console.log('Creating new chart');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        console.error('Cannot get canvas context');
+        return;
+      }
 
-    const ctx = canvasRef.current.getContext('2d');
-    if (!ctx) {
-      console.error('Canvas context not available');
-      return;
-    }
-
-    try {
       chartRef.current = new Chart(ctx, {
         type: 'radar',
         data: {
@@ -106,12 +102,10 @@ export default function Landing() {
           datasets: [{
             label: 'Diet Profile',
             data: dietData[diet].macros,
-            backgroundColor: 'rgba(255, 119, 51, 0.2)', // CavemanBlood orange with transparency
+            backgroundColor: 'rgba(255, 119, 51, 0.2)', // CavemanBlood orange
             borderColor: 'rgba(255, 119, 51, 1)',
             borderWidth: 2,
             pointBackgroundColor: 'rgba(255, 119, 51, 1)',
-            pointBorderColor: 'rgba(255, 119, 51, 1)',
-            pointRadius: 4,
           }]
         },
         options: {
@@ -120,25 +114,19 @@ export default function Landing() {
           scales: {
             r: {
               angleLines: {
-                display: true,
-                color: 'rgba(255, 255, 255, 0.2)'
+                display: true
               },
-              grid: {
-                color: 'rgba(255, 255, 255, 0.2)'
-              },
-              pointLabels: {
-                color: 'rgb(255, 255, 255)',
-                font: {
-                  size: 14,
-                  weight: 'bold'
-                }
-              },
+              suggestedMin: 0,
+              suggestedMax: 100,
               ticks: {
                 display: false,
                 stepSize: 20
               },
-              suggestedMin: 0,
-              suggestedMax: 100
+              pointLabels: {
+                font: {
+                  size: 12
+                }
+              }
             }
           },
           plugins: {
@@ -148,20 +136,13 @@ export default function Landing() {
           }
         }
       });
-      console.log('Chart created successfully:', chartRef.current);
-    } catch (error) {
-      console.error('Error creating chart:', error);
-    }
-  };
-
-  const handleDietChange = (diet: keyof typeof dietData) => {
-    setActiveDiet(diet);
-    if (chartRef.current) {
-      chartRef.current.data.datasets[0].data = dietData[diet].macros;
+    } else {
+      console.log('Updating existing chart');
+      chartRef.current.data.datasets[0].data = [...dietData[diet].macros];
       chartRef.current.update();
     }
-    
-    // Update description
+
+    // Update text content
     const titleElement = document.getElementById('diet-title');
     const textElement = document.getElementById('diet-text');
     if (titleElement) titleElement.textContent = dietData[diet].title;
@@ -170,52 +151,40 @@ export default function Landing() {
     // Update button styles
     document.querySelectorAll('.diet-btn').forEach(btn => {
       const btnElement = btn as HTMLElement;
-      if (btnElement.dataset.diet === diet) {
-        btnElement.className = 'diet-btn bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium transition-colors';
-      } else {
-        btnElement.className = 'diet-btn bg-muted text-muted-foreground px-4 py-2 rounded-lg font-medium transition-colors hover:bg-primary hover:text-primary-foreground';
-      }
+      btnElement.classList.remove('bg-primary', 'text-primary-foreground');
+      btnElement.classList.add('bg-muted', 'text-muted-foreground');
     });
+    
+    const activeBtn = document.querySelector(`.diet-btn[data-diet="${diet}"]`) as HTMLElement;
+    if (activeBtn) {
+      activeBtn.classList.remove('bg-muted', 'text-muted-foreground');
+      activeBtn.classList.add('bg-primary', 'text-primary-foreground');
+    }
+
+    setActiveDiet(diet);
   };
 
-  useEffect(() => {
-    // Initialize chart when component mounts
-    console.log('Landing component mounted, initializing chart...');
-    
-    const timer = setTimeout(() => {
-      console.log('Timer executed, attempting to initialize chart');
-      initializeDietChart('keto');
-    }, 500); // Increased delay to ensure canvas is ready
 
+
+  useEffect(() => {
+    // Initialize chart when practice tab becomes active
+    if (activeTab === 'practice') {
+      const timer = setTimeout(() => {
+        updateDietChart('keto');
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    // Cleanup chart on unmount
     return () => {
-      clearTimeout(timer);
       if (chartRef.current) {
         chartRef.current.destroy();
         chartRef.current = null;
       }
     };
   }, []);
-
-  // Additional effect to handle chart initialization when canvas becomes available
-  useEffect(() => {
-    if (canvasRef.current && !chartRef.current && activeTab === 'practice') {
-      console.log('Canvas is now available, initializing chart');
-      initializeDietChart('keto');
-    }
-  }, [canvasRef.current, activeTab]);
-
-  // Effect to initialize chart when switching to practice tab
-  useEffect(() => {
-    if (activeTab === 'practice') {
-      const timer = setTimeout(() => {
-        if (canvasRef.current && !chartRef.current) {
-          console.log('Practice tab active, initializing chart');
-          initializeDietChart('keto');
-        }
-      }, 200);
-      return () => clearTimeout(timer);
-    }
-  }, [activeTab]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
@@ -545,21 +514,21 @@ export default function Landing() {
                         <button 
                           className="diet-btn bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium transition-colors"
                           data-diet="keto"
-                          onClick={() => handleDietChange('keto')}
+                          onClick={() => updateDietChart('keto')}
                         >
                           Ketogenic
                         </button>
                         <button 
                           className="diet-btn bg-muted text-muted-foreground px-4 py-2 rounded-lg font-medium transition-colors hover:bg-primary hover:text-primary-foreground"
                           data-diet="mediterranean"
-                          onClick={() => handleDietChange('mediterranean')}
+                          onClick={() => updateDietChart('mediterranean')}
                         >
                           Mediterranean
                         </button>
                         <button 
                           className="diet-btn bg-muted text-muted-foreground px-4 py-2 rounded-lg font-medium transition-colors hover:bg-primary hover:text-primary-foreground"
                           data-diet="lowfat"
-                          onClick={() => handleDietChange('lowfat')}
+                          onClick={() => updateDietChart('lowfat')}
                         >
                           Low-Fat
                         </button>
