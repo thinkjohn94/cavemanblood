@@ -1,35 +1,18 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, requireAuth } from "./auth";
 import { askNutritionQuestion, generateMealSuggestions } from "./gemini";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
-
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userEmail = req.user.claims.email;
-      const user = await storage.getUserByEmail(userEmail);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Auth middleware and routes
+  setupAuth(app);
 
   // Assessment routes
-  app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
+  app.post('/api/assessments', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
-      const user = await storage.getUserByEmail(userEmail);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      const userId = user.id;
+      const userId = req.user.id;
       
       // Calculate targets based on assessment data
       const {
@@ -92,15 +75,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/assessments/latest', isAuthenticated, async (req: any, res) => {
+  app.get('/api/assessments/latest', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
-      const user = await storage.getUserByEmail(userEmail);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      const userId = user.id;
-      const assessment = await storage.getLatestAssessment(userId);
+      const assessment = await storage.getLatestAssessment(req.user.id);
       res.json(assessment);
     } catch (error) {
       console.error("Error fetching assessment:", error);
@@ -109,9 +86,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Advisor routes
-  app.post('/api/advisor/ask', isAuthenticated, async (req: any, res) => {
+  app.post('/api/advisor/ask', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
+      const userEmail = req.user.email;
       const user = await storage.getUserByEmail(userEmail);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
@@ -168,9 +145,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Meal planning routes
-  app.get('/api/meal-plans', isAuthenticated, async (req: any, res) => {
+  app.get('/api/meal-plans', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
+      const userEmail = req.user.email;
       const user = await storage.getUserByEmail(userEmail);
       if (!user) return res.status(404).json({ message: "User not found" });
       const userId = user.id;
@@ -191,9 +168,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/meal-plans', isAuthenticated, async (req: any, res) => {
+  app.post('/api/meal-plans', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
+      const userEmail = req.user.email;
       const user = await storage.getUserByEmail(userEmail);
       if (!user) return res.status(404).json({ message: "User not found" });
       const userId = user.id;
@@ -211,7 +188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/meal-entries', isAuthenticated, async (req: any, res) => {
+  app.post('/api/meal-entries', requireAuth, async (req: any, res) => {
     try {
       const entry = await storage.addMealEntry(req.body);
       res.json(entry);
@@ -221,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/meal-entries/:id', isAuthenticated, async (req, res) => {
+  app.delete('/api/meal-entries/:id', requireAuth, async (req, res) => {
     try {
       await storage.deleteMealEntry(req.params.id);
       res.json({ success: true });
@@ -232,9 +209,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Progress tracking routes
-  app.get('/api/progress', isAuthenticated, async (req: any, res) => {
+  app.get('/api/progress', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
+      const userEmail = req.user.email;
       const user = await storage.getUserByEmail(userEmail);
       if (!user) return res.status(404).json({ message: "User not found" });
       const userId = user.id;
@@ -248,9 +225,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/progress', isAuthenticated, async (req: any, res) => {
+  app.post('/api/progress', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
+      const userEmail = req.user.email;
       const user = await storage.getUserByEmail(userEmail);
       if (!user) return res.status(404).json({ message: "User not found" });
       const userId = user.id;
@@ -269,9 +246,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Badge routes
-  app.get('/api/badges', isAuthenticated, async (req: any, res) => {
+  app.get('/api/badges', requireAuth, async (req: any, res) => {
     try {
-      const userEmail = req.user.claims.email;
+      const userEmail = req.user.email;
       const user = await storage.getUserByEmail(userEmail);
       if (!user) return res.status(404).json({ message: "User not found" });
       const userId = user.id;
@@ -298,7 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/community/posts', isAuthenticated, async (req: any, res) => {
+  app.post('/api/community/posts', requireAuth, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -315,7 +292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Meal suggestions
-  app.post('/api/meal-suggestions', isAuthenticated, async (req: any, res) => {
+  app.post('/api/meal-suggestions', requireAuth, async (req: any, res) => {
     try {
       const suggestions = await generateMealSuggestions(req.body);
       res.json({ suggestions });

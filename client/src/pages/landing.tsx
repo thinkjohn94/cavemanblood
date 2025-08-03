@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -253,13 +254,14 @@ export default function Landing() {
                     >
                       Calculate My Needs
                     </Button>
-                    <Button 
-                      variant="outline"
-                      onClick={() => window.location.href = '/api/login'}
-                      className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-                    >
-                      Join the Brotherhood
-                    </Button>
+                    <Link href="/auth">
+                      <Button 
+                        variant="outline"
+                        className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                      >
+                        Join the Brotherhood
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </div>
