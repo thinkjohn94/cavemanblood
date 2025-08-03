@@ -213,10 +213,58 @@ export default function Landing() {
           <h1 className="text-4xl md:text-5xl font-bold text-primary mb-4">
             A Principles-Based Approach to Primal Nutrition
           </h1>
-          <p className="max-w-3xl mx-auto text-lg text-muted-foreground">
+          <p className="max-w-3xl mx-auto text-lg text-muted-foreground mb-8">
             This interactive guide translates complex metabolic science into a practical framework for health. 
             Discover your body's true needs and learn how to fuel it for longevity and disease reversal.
           </p>
+          
+          {/* Video Introduction Section */}
+          <div className="max-w-4xl mx-auto mb-12">
+            <div className="bg-card rounded-2xl shadow-lg border border-border overflow-hidden">
+              <div className="p-6 md:p-8">
+                <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
+                  Understanding CavemanBlood: Ancient Wisdom Meets Modern Science
+                </h2>
+                <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+                  Watch this essential introduction to discover how ancestral nutrition principles can transform your health and unleash your primal potential.
+                </p>
+                
+                {/* YouTube Video Embed */}
+                <div className="relative w-full" style={{ paddingBottom: '56.25%' /* 16:9 aspect ratio */ }}>
+                  <iframe
+                    className="absolute top-0 left-0 w-full h-full rounded-lg"
+                    src="https://www.youtube.com/embed/55jZMEEr_Os?rel=0&modestbranding=1&showinfo=0"
+                    title="CavemanBlood: Understanding Primal Nutrition Concepts"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  ></iframe>
+                </div>
+                
+                {/* Video Call-to-Action */}
+                <div className="mt-6 text-center">
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Ready to start your primal nutrition journey? Use the tools below to discover your personalized approach.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Button 
+                      onClick={() => document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' })}
+                      className="bg-primary hover:bg-primary/90"
+                    >
+                      Calculate My Needs
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      onClick={() => window.location.href = '/api/login'}
+                      className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                    >
+                      Join the Brotherhood
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </header>
 
         <main>
