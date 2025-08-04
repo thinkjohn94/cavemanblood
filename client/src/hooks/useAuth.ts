@@ -11,7 +11,7 @@ export function useAuth() {
     retry: false,
   });
 
-  console.log("Auth state:", { user, isLoading, error });
+
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginUser) => {
