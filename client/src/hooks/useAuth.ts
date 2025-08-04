@@ -1,14 +1,17 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "../lib/queryClient";
+import { apiRequest, queryClient, getQueryFn } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { LoginUser, RegisterUser } from "@shared/schema";
 
 export function useAuth() {
   const { toast } = useToast();
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, error } = useQuery({
     queryKey: ["/api/user"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
   });
+
+  console.log("Auth state:", { user, isLoading, error });
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginUser) => {
