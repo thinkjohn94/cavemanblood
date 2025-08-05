@@ -81,13 +81,13 @@ export default function Advisor() {
             <CardContent className="p-4">
               <div className="flex flex-wrap items-center gap-4 text-sm">
                 <Badge variant="secondary" className="bg-primary/10 text-primary">
-                  Daily Target: <strong className="ml-1">{assessment.targetCalories} cal</strong>
+                  Daily Target: <strong className="ml-1">{(assessment as any).targetCalories || 0} cal</strong>
                 </Badge>
                 <Badge variant="secondary" className="bg-accent/10 text-accent">
-                  Protein: <strong className="ml-1">{assessment.targetProtein}g</strong>
+                  Protein: <strong className="ml-1">{(assessment as any).targetProtein || 0}g</strong>
                 </Badge>
                 <Badge variant="secondary" className="bg-secondary/10 text-secondary">
-                  Goal: <strong className="ml-1">{assessment.primaryGoal?.replace('_', ' ')}</strong>
+                  Goal: <strong className="ml-1">{((assessment as any).primaryGoal || 'general_health').replace('_', ' ')}</strong>
                 </Badge>
                 <Badge variant="secondary" className="bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300">
                   Warrior Status: Active

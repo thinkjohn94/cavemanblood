@@ -18,9 +18,11 @@ interface Message {
 
 interface ChatInterfaceProps {
   assessment?: any;
+  initialMessage?: string | null;
+  onMessageSent?: () => void;
 }
 
-export default function ChatInterface({ assessment }: ChatInterfaceProps) {
+export default function ChatInterface({ assessment, initialMessage, onMessageSent }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -40,6 +42,25 @@ export default function ChatInterface({ assessment }: ChatInterfaceProps) {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  useEffect(() => {
+    if (initialMessage) {
+      handleInitialMessage(initialMessage);
+      onMessageSent?.();
+    }
+  }, [initialMessage]);
+
+  const handleInitialMessage = (message: string) => {
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      type: 'user',
+      content: message,
+      timestamp: new Date(),
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    askQuestionMutation.mutate(message);
+  };
 
   const askQuestionMutation = useMutation({
     mutationFn: async (question: string) => {
