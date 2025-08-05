@@ -197,12 +197,11 @@ export default function Landing() {
               <Leaf className="text-primary text-2xl mr-2" />
               <span className="text-xl font-bold text-foreground">CavemanBlood</span>
             </div>
-            <Button 
-              onClick={() => window.location.href = '/api/login'}
-              className="bg-primary hover:bg-primary/90"
-            >
-              Get Started
-            </Button>
+            <Link href="/auth">
+              <Button className="bg-primary hover:bg-primary/90">
+                Get Started
+              </Button>
+            </Link>
           </div>
         </div>
       </header>
