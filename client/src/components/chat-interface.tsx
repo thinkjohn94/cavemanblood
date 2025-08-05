@@ -112,14 +112,14 @@ export default function ChatInterface({ assessment, initialMessage, onMessageSen
   return (
     <Card className="h-96 flex flex-col">
       {/* Chat Header */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center">
           <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3">
             <Bot className="text-white text-sm" />
           </div>
           <div>
-            <h3 className="font-semibold">CoreFuel AI Advisor</h3>
-            <p className="text-xs text-gray-500">Powered by Gemini • Online</p>
+            <h3 className="font-semibold text-foreground">Primal Wisdom AI</h3>
+            <p className="text-xs text-muted-foreground">Powered by Gemini • Online</p>
           </div>
         </div>
       </div>
@@ -143,12 +143,12 @@ export default function ChatInterface({ assessment, initialMessage, onMessageSen
               className={`rounded-lg p-3 max-w-md ${
                 message.type === 'user'
                   ? 'bg-primary text-white'
-                  : 'bg-gray-50'
+                  : 'bg-muted border border-border text-foreground'
               }`}
             >
               <p className="text-sm whitespace-pre-wrap">{message.content}</p>
               <span className={`text-xs mt-1 block ${
-                message.type === 'user' ? 'text-primary-200' : 'text-gray-500'
+                message.type === 'user' ? 'text-primary-200' : 'text-muted-foreground'
               }`}>
                 {message.timestamp.toLocaleTimeString([], { 
                   hour: '2-digit', 
@@ -172,7 +172,7 @@ export default function ChatInterface({ assessment, initialMessage, onMessageSen
 
             {message.type === 'user' && (
               <Avatar className="w-8 h-8">
-                <AvatarFallback className="bg-gray-300 text-xs">U</AvatarFallback>
+                <AvatarFallback className="bg-secondary text-secondary-foreground text-xs">U</AvatarFallback>
               </Avatar>
             )}
           </div>
@@ -183,11 +183,11 @@ export default function ChatInterface({ assessment, initialMessage, onMessageSen
             <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <Bot className="text-white text-xs" />
             </div>
-            <div className="bg-gray-50 rounded-lg p-3">
+            <div className="bg-muted border border-border rounded-lg p-3">
               <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
               </div>
             </div>
           </div>
@@ -197,14 +197,15 @@ export default function ChatInterface({ assessment, initialMessage, onMessageSen
       </div>
 
       {/* Chat Input */}
-      <div className="p-4 border-t border-gray-200">
+      <div className="p-4 border-t border-border">
         <div className="flex space-x-3">
           <Input
-            placeholder="Ask a nutrition question..."
+            placeholder="Ask about primal nutrition, metabolic health, or your goals..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={handleKeyPress}
             disabled={askQuestionMutation.isPending}
+            className="bg-background text-foreground border-input"
           />
           <Button 
             onClick={handleSendMessage}
@@ -213,7 +214,7 @@ export default function ChatInterface({ assessment, initialMessage, onMessageSen
             <Send className="h-4 w-4" />
           </Button>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-muted-foreground mt-2">
           AI responses are for educational purposes only. Consult healthcare providers for medical advice.
         </p>
       </div>
