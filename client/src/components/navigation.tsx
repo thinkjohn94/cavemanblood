@@ -8,7 +8,7 @@ import { useState } from "react";
 import type { User } from "@shared/schema";
 
 export default function Navigation() {
-  const { user } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -74,7 +74,7 @@ export default function Navigation() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => window.location.href = '/api/logout'}>
+                  <DropdownMenuItem onClick={() => logoutMutation.mutate()}>
                     Logout
                   </DropdownMenuItem>
                 </DropdownMenuContent>
