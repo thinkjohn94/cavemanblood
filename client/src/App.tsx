@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";  
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -39,6 +39,10 @@ function Router() {
           <Route path="/planner" component={Planner} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/community" component={Community} />
+          <Route path="/auth">
+            <Redirect to="/" />
+          </Route>
+          <Route path="*" component={NotFound} />
         </>
       )}
       <Route component={NotFound} />
