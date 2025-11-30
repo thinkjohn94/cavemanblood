@@ -22,7 +22,7 @@ export default function Home() {
 
   const featuredArticles = [
     {
-      id: 1,
+      id: "ketogenesis",
       title: "Mastering Ketogenesis: Your Fat-Burning Blueprint",
       category: "Metabolic Science",
       icon: Flame,
@@ -31,7 +31,7 @@ export default function Home() {
       description: "Learn how strategic carb restriction triggers ketosis and transforms your metabolism into a fat-burning powerhouse."
     },
     {
-      id: 2,
+      id: "autophagy",
       title: "Autophagy Activation: The Cellular Reset Protocol",
       category: "Longevity Science", 
       icon: Activity,
@@ -40,7 +40,7 @@ export default function Home() {
       description: "Discover how controlled caloric restriction and fasting windows trigger powerful cellular cleanup mechanisms."
     },
     {
-      id: 3,
+      id: "metabolic_flexibility",
       title: "Building Metabolic Flexibility: The Warrior's Edge",
       category: "Performance Optimization",
       icon: Target,
@@ -49,7 +49,7 @@ export default function Home() {
       description: "Master the art of fuel switching between glucose and ketones for unstoppable energy and performance."
     },
     {
-      id: 4,
+      id: "primal_principles",
       title: "Primal Nutrition Principles: Ancient Wisdom Meets Modern Science",
       category: "Ancestral Health",
       icon: Shield,
@@ -58,7 +58,7 @@ export default function Home() {
       description: "Explore how our ancestors ate and how modern research validates these time-tested nutritional strategies."
     },
     {
-      id: 5,
+      id: "hormonal_optimization",
       title: "Hormonal Optimization Through Ketogenic Living",
       category: "Endocrine Health",
       icon: Brain,
@@ -67,7 +67,7 @@ export default function Home() {
       description: "Understand how ketogenic nutrition optimizes insulin sensitivity, testosterone, and growth hormone production."
     },
     {
-      id: 6,
+      id: "warrior_plate",
       title: "The Warrior's Plate: Building Perfect Primal Meals",
       category: "Practical Application",
       icon: Apple,
@@ -216,36 +216,38 @@ export default function Home() {
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredArticles.map((article) => (
-                <Card key={article.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer hover:border-primary/30 group">
-                  <div className="relative">
-                    <img 
-                      src={article.image} 
-                      alt={article.title}
-                      className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute top-3 left-3">
-                      <Badge variant="secondary" className="bg-black/70 text-white border-none">
-                        {article.category}
-                      </Badge>
+                <Link key={article.id} href={`/article/${article.id}`}>
+                  <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer hover:border-primary/30 group h-full">
+                    <div className="relative">
+                      <img 
+                        src={article.image} 
+                        alt={article.title}
+                        className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute top-3 left-3">
+                        <Badge variant="secondary" className="bg-black/70 text-white border-none">
+                          {article.category}
+                        </Badge>
+                      </div>
                     </div>
-                  </div>
-                  <CardContent className="p-5">
-                    <div className="flex items-center text-sm text-muted-foreground mb-2">
-                      <article.icon className="mr-2 h-4 w-4 text-primary" />
-                      <span>{article.readTime}</span>
-                    </div>
-                    <h3 className="text-base font-semibold mb-3 text-foreground group-hover:text-primary transition-colors">{article.title}</h3>
-                    <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                      {article.description}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5 p-0">
-                        Read More →
-                      </Button>
-                      <Bookmark className="h-4 w-4 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
-                    </div>
-                  </CardContent>
-                </Card>
+                    <CardContent className="p-5 flex flex-col h-full">
+                      <div className="flex items-center text-sm text-muted-foreground mb-2">
+                        <article.icon className="mr-2 h-4 w-4 text-primary" />
+                        <span>{article.readTime}</span>
+                      </div>
+                      <h3 className="text-base font-semibold mb-3 text-foreground group-hover:text-primary transition-colors">{article.title}</h3>
+                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2 flex-1">
+                        {article.description}
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5 p-0">
+                          Read More →
+                        </Button>
+                        <Bookmark className="h-4 w-4 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))}
             </div>
           </CardContent>
