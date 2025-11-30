@@ -197,11 +197,6 @@ export default function Landing() {
               <Leaf className="text-primary text-2xl mr-2" />
               <span className="text-xl font-bold text-foreground">CavemanBlood</span>
             </div>
-            <Link href="/auth">
-              <Button className="bg-primary hover:bg-primary/90">
-                Get Started
-              </Button>
-            </Link>
           </div>
         </div>
       </header>
@@ -253,14 +248,6 @@ export default function Landing() {
                     >
                       Calculate My Needs
                     </Button>
-                    <Link href="/auth">
-                      <Button 
-                        variant="outline"
-                        className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-                      >
-                        Join the Brotherhood
-                      </Button>
-                    </Link>
                   </div>
                 </div>
               </div>
