@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { 
   Flame, Activity, Target, Shield, Brain, Apple, BookOpen, PlayCircle, Bookmark, 
-  Calculator, Clock, Medal, Users
+  Calculator, Clock, Medal, Users, MessageCircle, Zap, Lightbulb
 } from "lucide-react";
 import { Link } from "wouter";
 import type { Assessment, UserBadge } from "@shared/schema";
@@ -169,6 +169,35 @@ export default function Home() {
             </CardContent>
           </Card>
         )}
+
+        {/* AI Advisor - Prominent Section */}
+        <Card className="mb-8 bg-gradient-to-r from-primary via-accent to-secondary border-primary/30 shadow-lg hover:shadow-2xl transition-all">
+          <CardContent className="p-8 text-white relative overflow-hidden">
+            <div className="absolute top-0 right-0 opacity-10">
+              <Brain className="h-40 w-40" />
+            </div>
+            <div className="relative z-10">
+              <div className="flex items-center mb-4">
+                <MessageCircle className="h-8 w-8 mr-3" />
+                <Badge className="bg-white/20 text-white border-white/30">AI-Powered Guidance</Badge>
+              </div>
+              <h2 className="text-4xl font-bold mb-3">Primal Wisdom AI</h2>
+              <p className="text-lg mb-2 opacity-95">
+                Your personal AI nutrition advisor uses your assessment data to provide contextual guidance on ancestral nutrition, metabolic optimization, and primal health strategies.
+              </p>
+              <p className="text-sm mb-6 opacity-90">
+                <Lightbulb className="inline h-4 w-4 mr-1" />
+                The AI learns your goals and dietary preferences to give you personalized recommendations.
+              </p>
+              <Link href="/advisor">
+                <Button className="bg-white text-primary px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-lg">
+                  <Brain className="mr-2 h-5 w-5" />
+                  Ask the Primal AI
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Metabolic Science Overview */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
