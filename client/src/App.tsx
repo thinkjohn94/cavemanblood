@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
+import Onboarding from "@/pages/onboarding";
 import Home from "@/pages/home";
 import Assessment from "@/pages/assessment";
 import Advisor from "@/pages/advisor";
@@ -34,13 +35,14 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/onboarding" component={Onboarding} />
           <Route path="/assessment" component={Assessment} />
           <Route path="/advisor" component={Advisor} />
           <Route path="/planner" component={Planner} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/community" component={Community} />
           <Route path="/auth">
-            <Redirect to="/" />
+            <Redirect to="/onboarding" />
           </Route>
           <Route path="*" component={NotFound} />
         </>

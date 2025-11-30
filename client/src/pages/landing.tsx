@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Leaf, Brain, Target, Users, Calculator, TrendingUp, Activity } from "lucide-react";
+import { Leaf, Brain, Target, Users, Calculator, TrendingUp, Activity, LogIn } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Chart, registerables } from 'chart.js';
 
@@ -197,6 +197,12 @@ export default function Landing() {
               <Leaf className="text-primary text-2xl mr-2" />
               <span className="text-xl font-bold text-foreground">CavemanBlood</span>
             </div>
+            <Link href="/auth">
+              <Button className="bg-primary hover:bg-primary/90 flex items-center gap-2">
+                <LogIn className="h-4 w-4" />
+                Sign In / Register
+              </Button>
+            </Link>
           </div>
         </div>
       </header>
