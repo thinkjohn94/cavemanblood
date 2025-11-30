@@ -18,7 +18,6 @@ export default function Navigation() {
     { href: "/advisor", label: "Primal AI", active: location === "/advisor" },
     { href: "/planner", label: "Hunt Planner", active: location === "/planner" },
     { href: "/dashboard", label: "Progress", active: location === "/dashboard" },
-    { href: "/community", label: "Brotherhood", active: location === "/community" },
   ];
 
   return (

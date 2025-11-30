@@ -305,50 +305,25 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        {/* Warrior Achievements & Brotherhood */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {badges && badges.length > 0 && (
-            <Card className="bg-card border-border">
-              <CardContent className="p-6">
-                <div className="flex items-center mb-4">
-                  <Medal className="text-yellow-600 dark:text-yellow-400 mr-2 h-5 w-5" />
-                  <h2 className="text-xl font-semibold text-foreground">Warrior Achievements</h2>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {badges.slice(0, 5).map((badge) => (
-                    <Badge key={badge.id} variant="secondary" className="px-3 py-2 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700">
-                      <Shield className="mr-1 h-3 w-3" />
-                      {badge.badgeName}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
+        {/* Warrior Achievements */}
+        {badges && badges.length > 0 && (
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center mb-4">
-                <Users className="text-primary mr-2 h-5 w-5" />
-                <h2 className="text-xl font-semibold text-foreground">Join the Brotherhood</h2>
+                <Medal className="text-yellow-600 dark:text-yellow-400 mr-2 h-5 w-5" />
+                <h2 className="text-xl font-semibold text-foreground">Warrior Achievements</h2>
               </div>
-              <p className="text-muted-foreground mb-4">
-                Connect with fellow warriors mastering primal nutrition. Share victories, seek wisdom, and forge bonds in the brotherhood.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-muted-foreground">
-                  <span className="font-semibold text-primary">12,847</span> warriors strong
-                </div>
-                <Link href="/community">
-                  <Button className="bg-primary hover:bg-primary/90">
-                    <Users className="mr-2 h-4 w-4" />
-                    Enter Brotherhood
-                  </Button>
-                </Link>
+              <div className="flex flex-wrap gap-2">
+                {badges.slice(0, 5).map((badge) => (
+                  <Badge key={badge.id} variant="secondary" className="px-3 py-2 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700">
+                    <Shield className="mr-1 h-3 w-3" />
+                    {badge.badgeName}
+                  </Badge>
+                ))}
               </div>
             </CardContent>
           </Card>
-        </div>
+        )}
       </main>
     </div>
   );
