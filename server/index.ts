@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import path from "path";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { seedDatabase } from "./seed";
@@ -6,6 +7,12 @@ import { seedDatabase } from "./seed";
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Tesla Fleet API partner registration public key
+app.get("/.well-known/appspecific/com.tesla.3p.public-key.pem", (_req, res) => {
+  res.setHeader("Content-Type", "application/x-pem-file");
+  res.sendFile(path.resolve(process.cwd(), "public/.well-known/appspecific/com.tesla.3p.public-key.pem"));
+});
 
 app.use((req, res, next) => {
   const start = Date.now();
